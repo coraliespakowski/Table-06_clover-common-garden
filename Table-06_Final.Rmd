@@ -26,18 +26,44 @@ positpal::start("Table-06_Final.Rmd")
 
 # Part 1: Data wrangling (Coralie Spakowski)
 
+## Import and inspect data
+
 ```{r}
-# import data
+## Importing data
 plants_data <- read.csv("data/plants.csv")
 populations_data <- read.csv("data/populations.csv")
 stolon_growth_data <- read.csv("data/stolon_growth.csv")
 
+## Inspecting data
+
 # inspect plants_data
+dim(plants_data)
+head(plants_data)
 str(plants_data)
 
 # inspect populations
+dim(populations_data)
+head(populations_data)
 str(populations_data)
 
 # inspect stolon_growth_data
+dim(stolon_growth_data)
+head(stolon_growth_data)
 str(stolon_growth_data)
+```
+
+## Modify data
+
+Ensuring that data types are correct and that missing values are accounted for.
+
+
+```{r}
+## Modifying data types
+
+# plants_data: family, population, bench, cyanotype -> factors
+
+# populations_data: population, origin -> factors
+
+# stolon_growth_data: week -> factors ????
+
 ```

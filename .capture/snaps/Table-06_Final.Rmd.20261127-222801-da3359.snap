@@ -1,0 +1,69 @@
+---
+title: "BIOL343 Final Project: Clover Common Garden"
+author: "Group # — names and student numbers in the chunk below"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    number_sections: true
+---
+
+# Group Members {-}
+
+```{r group_members}
+# Name - Queen's Student Number
+
+# 1. Apolline Bonneville - 20629019
+# 2. Coralie Spakowski - 20471806
+# 3. Jake Mayo - 20186062
+# 4. Tea Hope - 20459579
+# 5. Henry Moore - 20474140
+```
+
+```
+positpal::start("Table-06_Final.Rmd")
+```
+
+# Part 1: Data wrangling (Coralie Spakowski)
+
+## Import and inspect data
+
+```{r}
+## Importing data
+plants_data <- read.csv("data/plants.csv")
+populations_data <- read.csv("data/populations.csv")
+stolon_growth_data <- read.csv("data/stolon_growth.csv")
+
+## Inspecting data
+
+# inspect plants_data
+dim(plants_data)
+head(plants_data)
+str(plants_data)
+
+# inspect populations
+dim(populations_data)
+head(populations_data)
+str(populations_data)
+
+# inspect stolon_growth_data
+dim(stolon_growth_data)
+head(stolon_growth_data)
+str(stolon_growth_data)
+```
+
+## Modify data
+
+Ensuring that data types are correct and that missing values are accounted for.
+
+
+```{r}
+## Modifying data types
+
+# plants_data: family, population, bench, cyanotype -> factors
+
+# populations_data: population, origin -> factors
+
+
+
+```

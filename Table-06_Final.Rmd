@@ -59,18 +59,19 @@ str(stolon_growth_data)
 summary(stolon_growth_data)
 
 ## CHECKING FOR MISSING VALUES
-colSums(is.na(plants_data))
-colSums(is.na(populations_data))
-colSums(is.na(stolon_growth_data))
+sum(is.na(plants_data$Total))
+sum(is.na(populations_data$Total))
+sum(is.na(stolon_growth_data$Total))
+
 # none found
 
 ## CHECKING FOR DUPLICATES !!!!
 
 # plant IDs in plant data
-anyDuplicated(plants_data$plant_id)
+sum(duplicated(plants_data$plant_id))
 
 # population IDs in populations data
-anyDuplicated(populations_data$population)
+sum(duplicated(populations_data$population))
 
 # plant-week combinations in stolon growth data
 sum(duplicated(stolon_growth_data[c("plant_id", "week")]))
@@ -109,7 +110,6 @@ table(plants_data$population)
 
 ## Combining datasets
 
-
 ```{r}
 ## CHECK THAT DATASETS ARE COMPATIBLE/CAN BE CORRECTLY JOINED
 
@@ -124,6 +124,16 @@ setdiff(plants_data$population, populations_data$population)
 
 # all good to combine
 
-## MERGING DATA
+## LOAD TIDYVERSE
+library(tidyverse)
 
+## COMBINE DATA
+combined_data <- stolon_growth_data %>%
+  left_join(plants_data, by = "plant_id") %>%
+  left_join(populations_data, by = "population")
+
+## INSPECT COMBINED DATA
+dim(combined_data)
+head(combined_data)
+str(combined_data)
 ```

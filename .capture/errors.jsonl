@@ -1,0 +1,2 @@
+{"chunk":null,"ts":"2026-11-27T22:19:37Z","pid":82044,"engine":"r","severity":"warning","render":false,"warning":"## Warning: cannot open file 'data/population.csv': No such file or directory"}
+{"chunk":null,"ts":"2026-11-27T22:19:37Z","pid":82044,"engine":"r","severity":"error","render":false,"text":"## Error: cannot open the connection"}

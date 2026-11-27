@@ -23,47 +23,107 @@ output:
 ```
 positpal::start("Table-06_Final.Rmd")
 ```
+## Questions
+
+1. Have urban populations of white clover evolved different growth from rural populations?
+2. Is there a growth cost of producing HCN?
 
 # Part 1: Data wrangling (Coralie Spakowski)
 
-## Import and inspect data
+## Import, inspect, and modify data
 
 ```{r}
-## Importing data
+## IMPORTING DATA
 plants_data <- read.csv("data/plants.csv")
 populations_data <- read.csv("data/populations.csv")
 stolon_growth_data <- read.csv("data/stolon_growth.csv")
 
-## Inspecting data
+## INSPECTING DATA
 
 # inspect plants_data
 dim(plants_data)
 head(plants_data)
 str(plants_data)
+summary(plants_data)
 
 # inspect populations
 dim(populations_data)
 head(populations_data)
 str(populations_data)
+summary(populations_data)
 
 # inspect stolon_growth_data
 dim(stolon_growth_data)
 head(stolon_growth_data)
 str(stolon_growth_data)
+summary(stolon_growth_data)
+
+## CHECKING FOR MISSING VALUES
+colSums(is.na(plants_data))
+colSums(is.na(populations_data))
+colSums(is.na(stolon_growth_data))
+# none found
+
+## CHECKING FOR DUPLICATES !!!!
+
+# plant IDs in plant data
+anyDuplicated(plants_data$plant_id)
+
+# population IDs in populations data
+anyDuplicated(populations_data$population)
+
+# plant-week combinations in stolon growth data
+sum(duplicated(stolon_growth_data[c("plant_id", "week")]))
+
+# no duplicates found
+
+## CHECK THAT EVERY PLANT HAS 6 REPLICATES
+table(table(stolon_growth_data$plant_id))
+
+## MODIFYING DATA TYPES
+
+# plants_data: family, population, bench, cyanotype -> factors
+plants_data$family <- as.factor(plants_data$family)
+plants_data$population <- as.factor(plants_data$population)
+plants_data$bench <- as.factor(plants_data$bench)
+plants_data$cyanotype <- as.factor(plants_data$cyanotype)
+
+# populations_data: population, origin -> factors
+populations_data$population <- as.factor(populations_data$population)
+populations_data$origin <- as.factor(populations_data$origin)
+
+## CHECK CATEGORICAL VARIABLE LEVELS
+
+# check HCN categories
+table(plants_data$cyanotype)
+
+# check population origins
+table(populations_data$origin)
+
+# check greenhouse benches
+table(plants_data$bench)
+
+# check population membership
+table(plants_data$population)
 ```
 
-## Modify data
-
-Ensuring that data types are correct and that missing values are accounted for.
+## Combining datasets
 
 
 ```{r}
-## Modifying data types
+## CHECK THAT DATASETS ARE COMPATIBLE/CAN BE CORRECTLY JOINED
 
-# plants_data: family, population, bench, cyanotype -> factors
+# checking that all plants have matching growth records
+setdiff(plants_data$plant_id, stolon_growth_data$plant_id)
 
-# populations_data: population, origin -> factors
+# checking that all growth records have matching plants
+setdiff(stolon_growth_data$plant_id, plants_data$plant_id)
 
-# stolon_growth_data: week -> factors ????
+# checking that all plant populations exist in population data
+setdiff(plants_data$population, populations_data$population)
+
+# all good to combine
+
+## MERGING DATA
 
 ```

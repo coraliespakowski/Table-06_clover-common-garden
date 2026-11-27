@@ -1,0 +1,123 @@
+---
+title: "BIOL343 Final Project: Clover Common Garden"
+author: "Group # — names and student numbers in the chunk below"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    number_sections: true
+---
+
+# Group Members {-}
+
+```{r group_members}
+# Name - Queen's Student Number
+
+# 1. Apolline Bonneville - 20629019
+# 2. Coralie Spakowski - 20471806
+# 3. Jake Mayo - 20186062
+# 4. Tea Hope - 20459579
+# 5. Henry Moore - 20474140
+```
+
+```
+positpal::start("Table-06_Final.Rmd")
+```
+## Questions
+
+1. Have urban populations of white clover evolved different growth from rural populations?
+2. Is there a growth cost of producing HCN?
+
+# Part 1: Data wrangling (Coralie Spakowski)
+
+## Import, inspect, and modify data
+
+```{r}
+## IMPORTING DATA
+plants_data <- read.csv("data/plants.csv")
+populations_data <- read.csv("data/populations.csv")
+stolon_growth_data <- read.csv("data/stolon_growth.csv")
+
+## INSPECTING DATA
+
+# inspect plants_data
+dim(plants_data)
+head(plants_data)
+str(plants_data)
+summary(plants_data)
+
+# inspect populations
+dim(populations_data)
+head(populations_data)
+str(populations_data)
+summary(populations_data)
+
+# inspect stolon_growth_data
+dim(stolon_growth_data)
+head(stolon_growth_data)
+str(stolon_growth_data)
+summary(stolon_growth_data)
+
+## CHECKING FOR MISSING VALUES
+colSums(is.na(plants_data))
+colSums(is.na(populations_data))
+colSums(is.na(stolon_growth_data))
+# none found
+
+## CHECKING FOR DUPLICATES !!!!
+
+# plant IDs in plant data
+anyDuplicated(plants_data$plant_id)
+
+# population IDs in populations data
+anyDuplicated(populations_data$population)
+
+# plant-week combinations in stolon growth data
+sum(duplicated(stolon_growth_data[c("plant_id", "week")]))
+
+# no duplicates found
+
+## CHECK THAT EVERY PLANT HAS 6 REPLICATES
+table(table(stolon_growth_data$plant_id))
+
+## MODIFYING DATA TYPES
+
+# plants_data: family, population, bench, cyanotype -> factors
+plants_data$family <- as.factor(plants_data$family)
+plants_data$population <- as.factor(plants_data$population)
+plants_data$bench <- as.factor(plants_data$bench)
+plants_data$cyanotype <- as.factor(plants_data$cyanotype)
+
+# populations_data: population, origin -> factors
+populations_data$population <- as.factor(populations_data$population)
+populations_data$origin <- as.factor(populations_data$origin)
+
+## CHECK CATEGORICAL VARIABLE LEVELS
+
+# Check HCN categories
+table(plants_data$cyanotype)
+
+# Check population origins
+table(populations_data$origin)
+
+# Check greenhouse benches
+table(plants_data$bench)
+
+# Check population membership
+table(plants_data$population)
+```
+
+## Combining datasets
+
+
+```{r}
+## CHECK THAT DATASETS ARE COMPATIBLE
+# Check whether all plants have matching growth records
+setdiff(plants_data$plant_id, stolon_growth_data$plant_id)
+
+# Check whether all growth records have matching plants
+setdiff(stolon_growth_data$plant_id, plants_data$plant_id)
+
+# Check whether all plant populations exist in population data
+setdiff(plants_data$population, populations_data$population)
+```

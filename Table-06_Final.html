@@ -11,7 +11,7 @@
 
 <meta name="author" content="Group # — names and student numbers in the chunk below" />
 
-<meta name="date" content="2026-11-27" />
+<meta name="date" content="2026-11-29" />
 
 <title>BIOL343 Final Project: Clover Common Garden</title>
 
@@ -354,22 +354,21 @@ display: none;
 Garden</h1>
 <h4 class="author">Group # — names and student numbers in the chunk
 below</h4>
-<h4 class="date">27 November 2026</h4>
+<h4 class="date">29 November 2026</h4>
 
 </div>
 
 <div id="TOC">
 <ul>
-<li><a href="#group-members" id="toc-group-members">Group Members</a>
-<ul>
-<li><a href="#questions" id="toc-questions"><span class="toc-section-number">0.1</span> Questions</a></li>
-</ul></li>
-<li><a href="#part-1-data-wrangling-coralie-spakowski" id="toc-part-1-data-wrangling-coralie-spakowski"><span class="toc-section-number">1</span> Part 1: Data wrangling (Coralie
+<li><a href="#group-members" id="toc-group-members">Group
+Members</a></li>
+<li><a href="#questions" id="toc-questions"><span class="toc-section-number">1</span> Questions</a></li>
+<li><a href="#part-1-data-wrangling-coralie-spakowski" id="toc-part-1-data-wrangling-coralie-spakowski"><span class="toc-section-number">2</span> Part 1: Data wrangling (Coralie
 Spakowski)</a>
 <ul>
-<li><a href="#import-inspect-and-modify-data" id="toc-import-inspect-and-modify-data"><span class="toc-section-number">1.1</span> Import, inspect, and modify
+<li><a href="#import-inspect-and-modify-data" id="toc-import-inspect-and-modify-data"><span class="toc-section-number">2.1</span> Import, inspect, and modify
 data</a></li>
-<li><a href="#combining-datasets" id="toc-combining-datasets"><span class="toc-section-number">1.2</span> Combining datasets</a></li>
+<li><a href="#combining-datasets" id="toc-combining-datasets"><span class="toc-section-number">2.2</span> Combining datasets</a></li>
 </ul></li>
 </ul>
 </div>
@@ -384,20 +383,20 @@ data</a></li>
 # 4. Tea Hope - 20459579
 # 5. Henry Moore - 20474140</code></pre>
 <pre><code>positpal::start(&quot;Table-06_Final.Rmd&quot;)</code></pre>
-<div id="questions" class="section level2" number="0.1">
-<h2><span class="header-section-number">0.1</span> Questions</h2>
+</div>
+<div id="questions" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Questions</h1>
 <ol style="list-style-type: decimal">
 <li>Have urban populations of white clover evolved different growth from
 rural populations?</li>
 <li>Is there a growth cost of producing HCN?</li>
 </ol>
 </div>
-</div>
-<div id="part-1-data-wrangling-coralie-spakowski" class="section level1" number="1">
-<h1><span class="header-section-number">1</span> Part 1: Data wrangling
+<div id="part-1-data-wrangling-coralie-spakowski" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> Part 1: Data wrangling
 (Coralie Spakowski)</h1>
-<div id="import-inspect-and-modify-data" class="section level2" number="1.1">
-<h2><span class="header-section-number">1.1</span> Import, inspect, and
+<div id="import-inspect-and-modify-data" class="section level2" number="2.1">
+<h2><span class="header-section-number">2.1</span> Import, inspect, and
 modify data</h2>
 <pre class="r"><code>## IMPORTING DATA ##
 plants_data &lt;- read.csv(&quot;data/plants.csv&quot;)
@@ -517,7 +516,8 @@ table(table(stolon_growth_data$plant_id))</code></pre>
 ## 144</code></pre>
 <pre class="r"><code>## MODIFYING DATA TYPES ##
 
-# plants_data: family, population, bench, cyanotype -&gt; factors
+# plants_data: plant_id, family, population, bench, cyanotype -&gt; factors
+plants_data$plant_id &lt;- as.factor(plants_data$plant_id)
 plants_data$family &lt;- as.factor(plants_data$family)
 plants_data$population &lt;- as.factor(plants_data$population)
 plants_data$bench &lt;- as.factor(plants_data$bench)
@@ -526,6 +526,9 @@ plants_data$cyanotype &lt;- as.factor(plants_data$cyanotype)
 # populations_data: population, origin -&gt; factors
 populations_data$population &lt;- as.factor(populations_data$population)
 populations_data$origin &lt;- as.factor(populations_data$origin)
+
+# stolon_growth_data: plant_id -&gt; factor
+stolon_growth_data$plant_id &lt;- as.factor(stolon_growth_data$plant_id)
 
 ## CHECK CATEGORICAL VARIABLE LEVELS ##
 
@@ -550,17 +553,19 @@ table(plants_data$population)</code></pre>
 ## R1 R2 R3 R4 R5 R6 U1 U2 U3 U4 U5 U6 
 ## 12 12 12 12 12 12 12 12 12 12 12 12</code></pre>
 </div>
-<div id="combining-datasets" class="section level2" number="1.2">
-<h2><span class="header-section-number">1.2</span> Combining
+<div id="combining-datasets" class="section level2" number="2.2">
+<h2><span class="header-section-number">2.2</span> Combining
 datasets</h2>
 <pre class="r"><code>## CHECK THAT DATASETS ARE COMPATIBLE/CAN BE CORRECTLY JOINED ##
 
 # checking that all plants have matching growth records
 setdiff(plants_data$plant_id, stolon_growth_data$plant_id)</code></pre>
-<pre><code>## character(0)</code></pre>
+<pre><code>## factor()
+## 144 Levels: G001 G002 G003 G004 G005 G006 G007 G008 G009 G010 G011 G012 ... G144</code></pre>
 <pre class="r"><code># checking that all growth records have matching plants
 setdiff(stolon_growth_data$plant_id, plants_data$plant_id)</code></pre>
-<pre><code>## character(0)</code></pre>
+<pre><code>## factor()
+## 144 Levels: G001 G002 G003 G004 G005 G006 G007 G008 G009 G010 G011 G012 ... G144</code></pre>
 <pre class="r"><code># checking that all plant populations exist in population data
 setdiff(plants_data$population, populations_data$population)</code></pre>
 <pre><code>## factor()
@@ -585,6 +590,8 @@ combined_data &lt;- stolon_growth_data %&gt;%
   left_join(populations_data, by = &quot;population&quot;)
 
 ## INSPECT COMBINED DATA ##
+
+# check that it merged correctly
 dim(combined_data)</code></pre>
 <pre><code>## [1] 864  10</code></pre>
 <pre class="r"><code>head(combined_data)</code></pre>
@@ -604,7 +611,7 @@ dim(combined_data)</code></pre>
 ## 6                 1.2            -4.6</code></pre>
 <pre class="r"><code>str(combined_data)</code></pre>
 <pre><code>## &#39;data.frame&#39;:    864 obs. of  10 variables:
-##  $ plant_id           : chr  &quot;G001&quot; &quot;G001&quot; &quot;G001&quot; &quot;G001&quot; ...
+##  $ plant_id           : Factor w/ 144 levels &quot;G001&quot;,&quot;G002&quot;,..: 1 1 1 1 1 1 2 2 2 2 ...
 ##  $ week               : int  2 4 6 8 10 12 2 4 6 8 ...
 ##  $ stolon_cm          : num  6.9 18.1 26.4 14.5 48.1 56.2 4 16.2 26.7 16.6 ...
 ##  $ family             : Factor w/ 48 levels &quot;R1-f1&quot;,&quot;R1-f2&quot;,..: 25 25 25 25 25 25 25 25 25 25 ...
@@ -614,6 +621,27 @@ dim(combined_data)</code></pre>
 ##  $ origin             : Factor w/ 2 levels &quot;rural&quot;,&quot;urban&quot;: 2 2 2 2 2 2 2 2 2 2 ...
 ##  $ dist_city_centre_km: num  1.2 1.2 1.2 1.2 1.2 1.2 1.2 1.2 1.2 1.2 ...
 ##  $ jan_mean_temp_C    : num  -4.6 -4.6 -4.6 -4.6 -4.6 -4.6 -4.6 -4.6 -4.6 -4.6 ...</code></pre>
+<pre class="r"><code>summary(combined_data)</code></pre>
+<pre><code>##     plant_id        week      stolon_cm         family      population  bench  
+##  G001   :  6   Min.   : 2   Min.   : 3.30   R1-f1  : 18   R1     : 72   1:150  
+##  G002   :  6   1st Qu.: 4   1st Qu.:13.40   R1-f2  : 18   R2     : 72   2:210  
+##  G003   :  6   Median : 7   Median :20.10   R1-f3  : 18   R3     : 72   3:282  
+##  G004   :  6   Mean   : 7   Mean   :27.58   R1-f4  : 18   R4     : 72   4:222  
+##  G005   :  6   3rd Qu.:10   3rd Qu.:45.90   R2-f1  : 18   R5     : 72          
+##  G006   :  6   Max.   :12   Max.   :72.20   R2-f2  : 18   R6     : 72          
+##  (Other):828                                (Other):756   (Other):432          
+##  cyanotype    origin    dist_city_centre_km jan_mean_temp_C 
+##  HCN-:462   rural:432   Min.   : 1.20       Min.   :-8.900  
+##  HCN+:402   urban:432   1st Qu.: 2.20       1st Qu.:-7.000  
+##                         Median :18.60       Median :-5.950  
+##                         Mean   :21.18       Mean   :-6.108  
+##                         3rd Qu.:39.08       3rd Qu.:-4.750  
+##                         Max.   :45.10       Max.   :-4.000  
+## </code></pre>
+<pre class="r"><code>n_distinct(combined_data$plant_id) # should be 144</code></pre>
+<pre><code>## [1] 144</code></pre>
+<pre class="r"><code>n_distinct(combined_data$population) # should be 12 (6 urban, 6 rural)</code></pre>
+<pre><code>## [1] 12</code></pre>
 </div>
 </div>
 

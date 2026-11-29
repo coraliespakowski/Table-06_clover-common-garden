@@ -27,7 +27,7 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 positpal::start("Table-06_Final.Rmd")
 ```
-## Questions
+# Questions
 
 1. Have urban populations of white clover evolved different growth from rural populations?
 2. Is there a growth cost of producing HCN?
@@ -87,7 +87,8 @@ table(table(stolon_growth_data$plant_id))
 
 ## MODIFYING DATA TYPES ##
 
-# plants_data: family, population, bench, cyanotype -> factors
+# plants_data: plant_id, family, population, bench, cyanotype -> factors
+plants_data$plant_id <- as.factor(plants_data$plant_id)
 plants_data$family <- as.factor(plants_data$family)
 plants_data$population <- as.factor(plants_data$population)
 plants_data$bench <- as.factor(plants_data$bench)
@@ -96,6 +97,9 @@ plants_data$cyanotype <- as.factor(plants_data$cyanotype)
 # populations_data: population, origin -> factors
 populations_data$population <- as.factor(populations_data$population)
 populations_data$origin <- as.factor(populations_data$origin)
+
+# stolon_growth_data: plant_id -> factor
+stolon_growth_data$plant_id <- as.factor(stolon_growth_data$plant_id)
 
 ## CHECK CATEGORICAL VARIABLE LEVELS ##
 
@@ -137,7 +141,13 @@ combined_data <- stolon_growth_data %>%
   left_join(populations_data, by = "population")
 
 ## INSPECT COMBINED DATA ##
+
+# check that it merged correctly
 dim(combined_data)
 head(combined_data)
 str(combined_data)
+summary(combined_data)
+n_distinct(combined_data$plant_id) # should be 144
+n_distinct(combined_data$population) # should be 12 (6 urban, 6 rural)
+
 ```

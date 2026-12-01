@@ -345,3 +345,17 @@ ggplot(data = cyanomeans, aes(x = week, y = mean, colour = cyanotype)) +
     colour = "Cyanotype"
   )
 ```
+
+
+## Other 
+
+```{r}
+ggplot(combined_data, aes(x = origin, y = jan_mean_temp_C)) +
+  geom_boxplot() +
+  labs(
+    x = 'Origin',
+    y = 'Mean january temperature in °C',
+    title = "Mean january temperature by origine"
+  ) +
+  theme_classic()
+```

@@ -290,3 +290,58 @@ ggplot(data_end, aes(x = bench, y = stolon_cm)) +
   theme_classic()
 ```
 
+## H2
+
+
+```{r}
+ggplot(data_end, aes(x = cyanotype, y = stolon_cm)) +
+  geom_boxplot() +
+  labs(
+    x = 'Cyanotype (HCN+ or HCN-)',
+    y = 'stolon length in cm',
+    title = "Week12 Stolon Size Versus Cyanotype"
+  ) +
+  theme_classic()
+
+table(combined_data$origin, combined_data$cyanotype)
+
+#boxplot of cyanotype negative or positive vs stolon week 12 sizes, averaged across populations
+cyanotypemeanweek12 <- week12size %>%
+  group_by(population, origin, dist_city_centre_km, cyanotype) %>%
+  summarise(mean12size = mean(stolon_cm))
+
+ggplot(
+  data = cyanotypemeanweek12,
+  aes(x = cyanotype, y = mean12size, colour = cyanotype)
+) +
+  geom_boxplot() +
+  theme_minimal() +
+  labs(
+    title = expression(
+      italic("Trifolium repens") ~ "Week 12 Stolon Size Versus Cyanotype"
+    ),
+    x = "Cyanotype (HCN+ or HCN-)",
+    y = "Week 12 Stolon Size (cm)"
+  ) +
+  facet_wrap(~origin) +
+  geom_jitter(width = 0.0001)
+
+#HCN + or - growth over time
+cyanomeans <- combined_data %>%
+  group_by(cyanotype, origin, week) %>%
+  summarise(mean = mean(stolon_cm, na.rm = TRUE))
+
+ggplot(data = cyanomeans, aes(x = week, y = mean, colour = cyanotype)) +
+  geom_line() +
+  theme_minimal() +
+  facet_wrap(~origin) +
+  scale_x_continuous(breaks = seq(2, 12, by = 2)) +
+  labs(
+    title = expression(
+      italic("Trifolium repens") ~ "Stolon Growth Over Time by Cyanotype"
+    ),
+    x = "Week",
+    y = "Stolon Size (cm)",
+    colour = "Cyanotype"
+  )
+```

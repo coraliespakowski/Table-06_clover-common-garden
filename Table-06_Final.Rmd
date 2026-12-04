@@ -1,5 +1,5 @@
 ---
-title: "BIOL343 Final Project: Clover Common Garden"
+title: "BIOL343 Final Project: Has Urban Clover Evolved? A Common-Garden Experiment"
 author: "Group # — names and student numbers in the chunk below"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
 output:
@@ -24,15 +24,12 @@ knitr::opts_chunk$set(echo = TRUE)
 # 5. Henry Moore - 20474140
 ```
 
-```
-positpal::start("Table-06_Final.Rmd")
-```
-# Questions
+# Research Questions
 
 1. Have urban populations of white clover evolved different growth from rural populations?
 2. Is there a growth cost of producing HCN?
 
-# Part 1: Data wrangling (Coralie Spakowski)
+# Part 1: Data wrangling (Coralie)
 
 ## Import, inspect, and modify data
 
@@ -118,7 +115,7 @@ table(plants_data$population)
 
 ## Combining datasets
 
-```{r eval = FALSE}
+```{r}
 ## CHECK THAT DATASETS ARE COMPATIBLE/CAN BE CORRECTLY JOINED ##
 
 # checking that all plants have matching growth records
@@ -153,8 +150,9 @@ n_distinct(combined_data$population) # should be 12 (6 urban, 6 rural)
 ```
 
 ```{r}
-# more stuff
+# data from the last week
 data_end <- combined_data[combined_data$week == 12, ]
+
 
 combined_data <- combined_data %>%
   group_by(week, origin) %>%
@@ -174,70 +172,24 @@ combined_data <- combined_data %>%
 
 # Data visualization (Apolline and Jake)
 
-## H1
+## H1: Have urban populations of white clover evolved different growth from rural populations?
+
+For our first hypothesis, we are asking if urban populations of white clover grow diffrerently than the rural populations.
 
 
-```{r}
+```{r, fig.cap="Figure 1: *Trifolium repens* stolon length at 12 weeks by origin"}
 ggplot(data_end, aes(x = stolon_cm, y = origin)) +
   geom_boxplot() +
-  labs(
-    x = 'lenght stolon at 12 week (in cm)',
-    y = 'Origin',
-    title = "stolon lenght at 12 weeks by origine"
-  ) +
+  labs(x = 'Stolon length at 12 week (in cm)', y = 'Origin') +
   theme_classic()
+```
 
-#stolon size averaged across weeks pooled by origin
-ggplot(data = combined_data, aes(x = week, y = avgsize, colour = origin)) +
-  geom_line() +
-  theme_minimal() +
-  scale_x_continuous(breaks = seq(2, 12, by = 2)) +
-  labs(
-    title = expression(
-      italic("Trifolium repens") ~ "Stolon Size Over Time by Origin"
-    ),
-    x = "Week",
-    y = "Stolon Size (cm)",
-    colour = "Origin"
-  )
+In the graph we can see that urban plants generally have longer stolons at week 12. The mean length for urban plants is around 57 cm compared with 52 cm for rural plants. However, the graph also shows that there is a considerable overlap between the distributions indicating an important variation within each origin.
 
-#same data except averaged at the population level, faceted by origin - see they all have the same shape, week 8 data is messed up by systematic error
-ggplot(data = combined_data, aes(x = week, y = popmean, colour = origin)) +
-  geom_line() +
-  facet_wrap(~population) +
-  theme_minimal() +
-  scale_x_continuous(breaks = seq(2, 12, by = 2)) +
-  labs(
-    title = expression(
-      italic("Trifolium repens") ~ "Growth Over Time by Population Origin"
-    ),
-    x = "Week",
-    y = "Stolon Length (cm)",
-    colour = "Population"
-  )
-
+```{r, fig.cap="Figure 2: *Trifolium repens* week 12 stolon size versus distance from urban centre"}
 #filtering out for final sizes
 week12size <- combined_data %>%
   filter(week == 12)
-
-#next 3 are the same, pick one. first groups by origin, 2nd population and 3rd population with sizes collapsed into means per population (my favourite)
-ggplot(
-  data = week12size,
-  aes(x = dist_city_centre_km, y = stolon_cm, colour = origin)
-) +
-  geom_point(aes(group = origin)) +
-  theme_minimal() +
-  geom_smooth(aes(group = 1), method = 'lm', se = FALSE) +
-  labs(
-    title = expression(
-      italic(
-        "Trifolium repens"
-      ) ~ "Week 12 Stolon Size Versus Distance from Urban Centre"
-    ),
-    x = "Distance from Urban Center (km)",
-    y = "Week 12 Stolon Size (cm)",
-    colour = "Origin"
-  )
 
 ggplot(
   data = week12size,
@@ -247,85 +199,40 @@ ggplot(
   theme_minimal() +
   geom_smooth(aes(group = 1), method = 'lm', se = FALSE) +
   labs(
-    title = expression(
-      italic(
-        "Trifolium repens"
-      ) ~ "Week 12 Stolon Size Versus Distance from Urban Centre"
-    ),
     x = "Distance from Urban Center (km)",
     y = "Week 12 Stolon Size (cm)",
-    colour = "Origin"
+    colour = "Population"
   )
+```
 
-meanweek12 <- week12size %>%
-  group_by(population, origin, dist_city_centre_km) %>%
-  summarise(mean12size = mean(stolon_cm))
+The figures show the same trends as the first one. The regression shows a slight negative relationship between distance from the urban center and thus the origin and stolon length. We can also see that the two origins are clearly separated justifying analysing them as a binary factor. The graph also shows that even within the same origin and even within individual population stolon length is highly variable. 
 
-ggplot(
-  data = meanweek12,
-  aes(x = dist_city_centre_km, y = mean12size, colour = population)
-) +
-  geom_point() +
-  theme_minimal() +
-  geom_smooth(aes(group = 1), method = 'lm', se = FALSE) +
-  labs(
-    title = expression(
-      italic(
-        "Trifolium repens"
-      ) ~ "Week 12 Stolon Size Versus Distance from Urban Centre"
-    ),
-    x = "Distance from Urban Center (km)",
-    y = "Week 12 Stolon Size (cm)",
-    colour = "Origin"
-  )
+## H2: Is there a growth cost of producing HCN?
 
-ggplot(data_end, aes(x = bench, y = stolon_cm)) +
-  geom_boxplot() +
-  geom_point(aes(color = cyanotype)) +
-  labs(
-    x = 'bench',
-    y = 'stolon length in cm',
-    title = "stolon length by origin"
-  ) +
+We are now asking if producing cyanide can affect plant growth.
+
+
+```{r, fig.cap="Figure 3: Cyanotype by origin"}
+ggplot(data_end, aes(x = origin, fill = cyanotype)) +
+  geom_bar() +
+  labs(x = 'Origin', y = 'Count') +
   theme_classic()
 ```
 
-## H2
+The bar plot show that the distribution of cyanotype is really different between the two origins. In rural populations, most plants can produce cyanide and are HCN+, whereas HCN- plants which do not produce cyanide dominate in urban populations.
 
 
-```{r}
+```{r, fig.cap="Figure 4: *Trifolium repens* week 12 stolon length by cyanotype"}
 ggplot(data_end, aes(x = cyanotype, y = stolon_cm)) +
   geom_boxplot() +
-  labs(
-    x = 'Cyanotype (HCN+ or HCN-)',
-    y = 'stolon length in cm',
-    title = "Week12 Stolon Size Versus Cyanotype"
-  ) +
+  labs(x = 'Cyanotype (HCN+ or HCN-)', y = 'stolon length in cm') +
   theme_classic()
+```
 
-table(combined_data$origin, combined_data$cyanotype)
+On the boxplot we can observe a diffrence in stolon length between the two cyanotypes. At week 12, the median stolon length for HCN- plants is 58cm compared with 50 cm for HCN+ plants. As before we can see that the two distributions overlap and a statistical model is needed to determine if the difference is significant.
 
-#boxplot of cyanotype negative or positive vs stolon week 12 sizes, averaged across populations
-cyanotypemeanweek12 <- week12size %>%
-  group_by(population, origin, dist_city_centre_km, cyanotype) %>%
-  summarise(mean12size = mean(stolon_cm))
 
-ggplot(
-  data = cyanotypemeanweek12,
-  aes(x = cyanotype, y = mean12size, colour = cyanotype)
-) +
-  geom_boxplot() +
-  theme_minimal() +
-  labs(
-    title = expression(
-      italic("Trifolium repens") ~ "Week 12 Stolon Size Versus Cyanotype"
-    ),
-    x = "Cyanotype (HCN+ or HCN-)",
-    y = "Week 12 Stolon Size (cm)"
-  ) +
-  facet_wrap(~origin) +
-  geom_jitter(width = 0.0001)
-
+```{r, fig.cap="Figure 5: *Trifolium repens* stolon growth over time by cyanotype"}
 #HCN + or - growth over time
 cyanomeans <- combined_data %>%
   group_by(cyanotype, origin, week) %>%
@@ -346,16 +253,222 @@ ggplot(data = cyanomeans, aes(x = week, y = mean, colour = cyanotype)) +
   )
 ```
 
+The graph shows that stolon growth is not linear throughout the weeks, this is surprising as a stolon cannot decrease in length. The apparent decrease in stolon length between weeks 6 and 8 may reflect measurement error or inconsistancies. The volunteer may have mesured differently or the ruler may have been inaccurate. during week 8 One week’s measurements were taken by a volunteer with a different ruler. 
 
-## Other 
+## Other factor
 
-```{r}
+
+```{r, fig.cap="Figure 6: Mean January temperature by origin"}
 ggplot(combined_data, aes(x = origin, y = jan_mean_temp_C)) +
   geom_boxplot() +
   labs(
     x = 'Origin',
-    y = 'Mean january temperature in °C',
-    title = "Mean january temperature by origine"
+    y = 'Mean January temperature in °C',
+    title = "Mean January temperature by origin"
   ) +
   theme_classic()
 ```
+
+The drastic difference in temperature in January between rural and urban environments could point towards these adaptations being temperature driven.
+
+# Modelling and Further Analysis (Tea and Henry)
+
+```{r Henry}
+# 1. Have urban populations of white clover evolved different growth from rural populations?
+# 2. Is there a growth cost of producing HCN?
+
+# Plan for each to do one part perhaps?
+
+# Explanatory Variables: Origin, Week
+# Response Variable: Stolon Length (cm)
+# Want to look at the effect of orign, week, and origin+week effect's on Stolon Length
+
+# Urban Populations vs. Rural Populations
+library(lme4)
+library(lmtest)
+
+# Using mixed effects model
+
+### Using this model results in missing variables for family and plant id. So, new models were used without these missing terms ###
+
+combined_data$week_as_factor <- as.factor(combined_data$week)
+
+model1 <- lmer(
+  stolon_cm ~ origin *
+    week_as_factor +
+    (1 | population / family / plant_id) +
+    bench,
+  data = combined_data,
+  REML = TRUE
+)
+summary(model1)
+
+lme4::isSingular(model1)
+
+model1_FALSE <- lmer(
+  stolon_cm ~ origin *
+    week_as_factor +
+    (1 | population / family / plant_id) +
+    bench,
+  data = combined_data,
+  REML = FALSE
+)
+
+model2 <- lmer(
+  stolon_cm ~ origin +
+    week_as_factor +
+    (1 | population / family / plant_id) +
+    bench,
+  data = combined_data
+)
+model2
+
+model3 <- lmer(
+  stolon_cm ~ week_as_factor + (1 | population / family / plant_id) + bench,
+  data = combined_data
+)
+model3
+
+model2_FALSE <- lmer(
+  stolon_cm ~ origin +
+    week_as_factor +
+    (1 | population / family / plant_id) +
+    bench,
+  data = combined_data,
+  REML = FALSE
+)
+
+model3_FALSE <- lmer(
+  stolon_cm ~ week_as_factor + (1 | population / family / plant_id) + bench,
+  data = combined_data,
+  REML = FALSE
+)
+
+lrtest(model2_FALSE, model1_FALSE)
+
+lrtest(model3_FALSE, model1_FALSE)
+
+lrtest(model3_FALSE, model2_FALSE)
+
+# testing assumptions
+
+res_model1 <- residuals(model1)
+ggplot() + geom_histogram(aes(x = res_model1))
+
+ggplot() +
+  stat_qq(aes(sample = res_model1)) +
+  stat_qq_line(aes(sample = res_model1))
+
+fitted1 <- fitted(model1)
+ggplot() + geom_point(aes(x = fitted1, y = res_model1))
+```
+
+
+```{r Tea}
+#fitting model
+#need to convert week to a factor
+#Treat measurement week as a categorical predictor so mdoel can estimate a separate mean at each week and allow for uneven growth by week
+#check that week 2 and HCN- were reference levels so that coefficients are interpreted relative to correct measurements
+combined_data$week_as_factor <- as.factor(combined_data$week)
+table(combined_data$week_as_factor) #checking reference levels
+
+#fit two linear mixed effects models to test whether HCN-producting and nonproducing plants differed in stolon growth over time
+#both models account for bench, allowed urban/rurual plants to follow diff. growth patterns, and included population, family nested within population, and individual plant.
+#full model, including interaction between week and cyanotype to allow for change per week in growth
+hcn_full <- lmer(
+  stolon_cm ~ week_as_factor +
+    origin +
+    week_as_factor:origin +
+    bench +
+    cyanotype +
+    week_as_factor:cyanotype +
+    (1 | population / family) +
+    (1 | plant_id),
+  data = combined_data,
+  REML = FALSE
+)
+summary(hcn_full)
+
+#reduced model - interaction between week and cyanotype removed, so cyanotype diff. is constant by week
+hcn_reduced <- lmer(
+  stolon_cm ~ week_as_factor +
+    origin +
+    week_as_factor:origin +
+    bench +
+    cyanotype +
+    (1 | population / family) +
+    (1 | plant_id),
+  data = combined_data,
+  REML = FALSE
+)
+summary(hcn_reduced)
+
+#use likelihood ratio test to determine if adding the week:cyanotype interaction improves model fit. fit both models by maximum likelihood, ie. REML=FALSE, because models differed in fixed effects
+#run lrt for reduced vs. full model
+lrtest(hcn_reduced, hcn_full)
+
+# after running lrtest, can see that allowing the length difference between hcn+/hcn- plants to change by week significantly improved fit (p<0.001). Reduced model allows the stolon length to differ from HCN+ to HCN-, but is limited by the assumption that the gap between HCN+/HCN- is constant over the measurement period (from week 2 to week 12).
+#full model includes the week-by-cyanotype interaction and lets the difference between stolon length to change at each measurment period
+#tests whether the cyanotypes differ in growth (HCN+ vs HCN-)
+#final model: same as full model, change REML to true
+final_model <- lmer(
+  stolon_cm ~ week_as_factor +
+    origin +
+    week_as_factor:origin +
+    bench +
+    cyanotype +
+    week_as_factor:cyanotype +
+    (1 | population / family) +
+    (1 | plant_id),
+  data = combined_data,
+  REML = TRUE
+)
+summary(final_model)
+
+#TEST: refit model without the week 8 measurement, to see if it is significantly altering the data
+without_week8 <- combined_data[combined_data$week != "8", ]
+without_8 <- update(hcn_full, data = without_week8)
+summary(without_8)
+
+reduced_without_8 <- update(hcn_reduced, data = without_week8)
+lrtest(reduced_without_8, without_8)
+
+#ASSUMPTIONS
+#histogram
+hist(resid(final_model))
+
+#QQ
+ggplot() + stat_qq(aes(sample = residuals(final_model)))
+
+#homoskedasticity
+ggplot() + geom_point(aes(x = predict(final_model), y = residuals(final_model)))
+
+#residuals by effect
+combined_data$residuals_final <- residuals(final_model)
+#residuals vs week
+ggplot() +
+  geom_boxplot(
+    aes(x = week_as_factor, y = residuals_final),
+    data = combined_data
+  ) +
+  theme_classic()
+
+#residuals vs bench
+ggplot() +
+  geom_boxplot(aes(x = bench, y = residuals_final), data = combined_data) +
+  theme_classic()
+
+#residuals by population
+ggplot() +
+  geom_boxplot(aes(x = population, y = residuals_final), data = combined_data) +
+  theme_classic()
+
+#residudals by plant id
+ggplot() +
+  geom_boxplot(aes(x = plant_id, y = residuals_final), data = combined_data) +
+  theme_classic()
+
+```
+
+## Conclusion
+Simulated common garden data does support the hypothesis of a growth cost associated with HCN production in white clover. From week 2 to week 12, HCN-producing plants gained an estimated 5.89 cm less in longest stolon lengh than nonproducing plants (SE=0.69cm), after controlling for population origin, greenhouse bench, nested sampling design. Excluding week 8 did not significantly improve the fit of the data. Because cyanotype was measured instead of experimentally assigned, this result is an association, and other traits could also contribute to the difference.

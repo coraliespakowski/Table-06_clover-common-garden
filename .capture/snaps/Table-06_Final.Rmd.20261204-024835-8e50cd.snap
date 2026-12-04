@@ -1,0 +1,364 @@
+---
+title: "BIOL343 Final Project: Clover Common Garden"
+author: "Group # — names and student numbers in the chunk below"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Group Members {-}
+
+```{r group_members}
+# Name - Queen's Student Number
+
+# 1. Apolline Bonneville - 20629019
+# 2. Coralie Spakowski - 20471806
+# 3. Jake Mayo - 20186062
+# 4. Tea Hope - 20459579
+# 5. Henry Moore - 20474140
+```
+
+```
+positpal::start("Table-06_Final.Rmd")
+```
+# Questions
+
+1. Have urban populations of white clover evolved different growth from rural populations?
+2. Is there a growth cost of producing HCN?
+
+# Part 1: Data wrangling (Coralie Spakowski)
+
+## Import, inspect, and modify data
+
+```{r}
+## IMPORTING DATA ##
+plants_data <- read.csv("data/plants.csv")
+populations_data <- read.csv("data/populations.csv")
+stolon_growth_data <- read.csv("data/stolon_growth.csv")
+
+## INSPECTING DATA ##
+
+# inspect plants_data
+dim(plants_data)
+head(plants_data)
+str(plants_data)
+summary(plants_data)
+
+# inspect populations
+dim(populations_data)
+head(populations_data)
+str(populations_data)
+summary(populations_data)
+
+# inspect stolon_growth_data
+dim(stolon_growth_data)
+head(stolon_growth_data)
+str(stolon_growth_data)
+summary(stolon_growth_data)
+
+## CHECKING FOR MISSING VALUES ##
+sum(is.na(plants_data$Total))
+sum(is.na(populations_data$Total))
+sum(is.na(stolon_growth_data$Total))
+
+# no missing values found
+
+## CHECKING FOR DUPLICATES ##
+
+# plant IDs in plant data
+sum(duplicated(plants_data$plant_id))
+
+# population IDs in populations data
+sum(duplicated(populations_data$population))
+
+# plant-week combinations in stolon growth data
+sum(duplicated(stolon_growth_data[c("plant_id", "week")]))
+
+# no duplicates found
+
+## CHECK THAT EVERY PLANT HAS 6 REPLICATES ##
+table(table(stolon_growth_data$plant_id))
+
+## MODIFYING DATA TYPES ##
+
+# plants_data: plant_id, family, population, bench, cyanotype -> factors
+plants_data$plant_id <- as.factor(plants_data$plant_id)
+plants_data$family <- as.factor(plants_data$family)
+plants_data$population <- as.factor(plants_data$population)
+plants_data$bench <- as.factor(plants_data$bench)
+plants_data$cyanotype <- as.factor(plants_data$cyanotype)
+
+# populations_data: population, origin -> factors
+populations_data$population <- as.factor(populations_data$population)
+populations_data$origin <- as.factor(populations_data$origin)
+
+# stolon_growth_data: plant_id -> factor
+stolon_growth_data$plant_id <- as.factor(stolon_growth_data$plant_id)
+
+## CHECK CATEGORICAL VARIABLE LEVELS ##
+
+# check HCN categories
+table(plants_data$cyanotype)
+
+# check population origins
+table(populations_data$origin)
+
+# check greenhouse benches
+table(plants_data$bench)
+
+# check population membership
+table(plants_data$population)
+```
+
+## Combining datasets
+
+```{r}
+## CHECK THAT DATASETS ARE COMPATIBLE/CAN BE CORRECTLY JOINED ##
+
+# checking that all plants have matching growth records
+setdiff(plants_data$plant_id, stolon_growth_data$plant_id)
+
+# checking that all growth records have matching plants
+setdiff(stolon_growth_data$plant_id, plants_data$plant_id)
+
+# checking that all plant populations exist in population data
+setdiff(plants_data$population, populations_data$population)
+
+# all good to combine
+
+## LOAD TIDYVERSE ##
+library(tidyverse)
+
+## COMBINE DATA ##
+combined_data <- stolon_growth_data %>%
+  left_join(plants_data, by = "plant_id") %>%
+  left_join(populations_data, by = "population")
+
+## INSPECT COMBINED DATA ##
+
+# check that it merged correctly
+dim(combined_data)
+head(combined_data)
+str(combined_data)
+summary(combined_data)
+n_distinct(combined_data$plant_id) # should be 144
+n_distinct(combined_data$population) # should be 12 (6 urban, 6 rural)
+
+```
+
+```{r}
+# data from the last week
+data_end <- combined_data[combined_data$week == 12, ]
+
+
+combined_data <- combined_data %>%
+  group_by(week, origin) %>%
+  mutate(
+    avgsize = mean(stolon_cm, na.rm = TRUE),
+    sd = sd(stolon_cm, na.rm = TRUE)
+  )
+
+combined_data <- combined_data %>%
+  group_by(week, origin, population) %>%
+  mutate(
+    popmean = mean(stolon_cm, na.rm = TRUE),
+    sd = sd(stolon_cm, na.rm = TRUE)
+  )
+```
+
+
+# Data visualization (Apolline and Jake)
+
+## H1: Have urban populations of white clover evolved different growth from rural populations?
+
+For our fir
+
+
+```{r}
+ggplot(data_end, aes(x = stolon_cm, y = origin)) +
+  geom_boxplot() +
+  labs(
+    x = 'lenght stolon at 12 week (in cm)',
+    y = 'Origin',
+    title = "stolon lenght at 12 weeks by origine"
+  ) +
+  theme_classic()
+
+#stolon size averaged across weeks pooled by origin
+ggplot(data = combined_data, aes(x = week, y = avgsize, colour = origin)) +
+  geom_line() +
+  theme_minimal() +
+  scale_x_continuous(breaks = seq(2, 12, by = 2)) +
+  labs(
+    title = expression(
+      italic("Trifolium repens") ~ "Stolon Size Over Time by Origin"
+    ),
+    x = "Week",
+    y = "Stolon Size (cm)",
+    colour = "Origin"
+  )
+
+#same data except averaged at the population level, faceted by origin - see they all have the same shape, week 8 data is messed up by systematic error
+ggplot(data = combined_data, aes(x = week, y = popmean, colour = origin)) +
+  geom_line() +
+  facet_wrap(~population) +
+  theme_minimal() +
+  scale_x_continuous(breaks = seq(2, 12, by = 2)) +
+  labs(
+    title = expression(
+      italic("Trifolium repens") ~ "Growth Over Time by Population Origin"
+    ),
+    x = "Week",
+    y = "Stolon Length (cm)",
+    colour = "Population"
+  )
+
+#filtering out for final sizes
+week12size <- combined_data %>%
+  filter(week == 12)
+
+#next 3 are the same, pick one. first groups by origin, 2nd population and 3rd population with sizes collapsed into means per population (my favourite)
+ggplot(
+  data = week12size,
+  aes(x = dist_city_centre_km, y = stolon_cm, colour = origin)
+) +
+  geom_point(aes(group = origin)) +
+  theme_minimal() +
+  geom_smooth(aes(group = 1), method = 'lm', se = FALSE) +
+  labs(
+    title = expression(
+      italic(
+        "Trifolium repens"
+      ) ~ "Week 12 Stolon Size Versus Distance from Urban Centre"
+    ),
+    x = "Distance from Urban Center (km)",
+    y = "Week 12 Stolon Size (cm)",
+    colour = "Origin"
+  )
+
+ggplot(
+  data = week12size,
+  aes(x = dist_city_centre_km, y = stolon_cm, colour = population)
+) +
+  geom_point() +
+  theme_minimal() +
+  geom_smooth(aes(group = 1), method = 'lm', se = FALSE) +
+  labs(
+    title = expression(
+      italic(
+        "Trifolium repens"
+      ) ~ "Week 12 Stolon Size Versus Distance from Urban Centre"
+    ),
+    x = "Distance from Urban Center (km)",
+    y = "Week 12 Stolon Size (cm)",
+    colour = "Origin"
+  )
+
+meanweek12 <- week12size %>%
+  group_by(population, origin, dist_city_centre_km) %>%
+  summarise(mean12size = mean(stolon_cm))
+
+ggplot(
+  data = meanweek12,
+  aes(x = dist_city_centre_km, y = mean12size, colour = population)
+) +
+  geom_point() +
+  theme_minimal() +
+  geom_smooth(aes(group = 1), method = 'lm', se = FALSE) +
+  labs(
+    title = expression(
+      italic(
+        "Trifolium repens"
+      ) ~ "Week 12 Stolon Size Versus Distance from Urban Centre"
+    ),
+    x = "Distance from Urban Center (km)",
+    y = "Week 12 Stolon Size (cm)",
+    colour = "Origin"
+  )
+
+ggplot(data_end, aes(x = bench, y = stolon_cm)) +
+  geom_boxplot() +
+  geom_point(aes(color = cyanotype)) +
+  labs(
+    x = 'bench',
+    y = 'stolon length in cm',
+    title = "stolon length by origin"
+  ) +
+  theme_classic()
+```
+
+## H2
+
+
+```{r}
+ggplot(data_end, aes(x = cyanotype, y = stolon_cm)) +
+  geom_boxplot() +
+  labs(
+    x = 'Cyanotype (HCN+ or HCN-)',
+    y = 'stolon length in cm',
+    title = "Week12 Stolon Size Versus Cyanotype"
+  ) +
+  theme_classic()
+
+table(combined_data$origin, combined_data$cyanotype)
+
+#boxplot of cyanotype negative or positive vs stolon week 12 sizes, averaged across populations
+cyanotypemeanweek12 <- week12size %>%
+  group_by(population, origin, dist_city_centre_km, cyanotype) %>%
+  summarise(mean12size = mean(stolon_cm))
+
+ggplot(
+  data = cyanotypemeanweek12,
+  aes(x = cyanotype, y = mean12size, colour = cyanotype)
+) +
+  geom_boxplot() +
+  theme_minimal() +
+  labs(
+    title = expression(
+      italic("Trifolium repens") ~ "Week 12 Stolon Size Versus Cyanotype"
+    ),
+    x = "Cyanotype (HCN+ or HCN-)",
+    y = "Week 12 Stolon Size (cm)"
+  ) +
+  facet_wrap(~origin) +
+  geom_jitter(width = 0.0001)
+
+#HCN + or - growth over time
+cyanomeans <- combined_data %>%
+  group_by(cyanotype, origin, week) %>%
+  summarise(mean = mean(stolon_cm, na.rm = TRUE))
+
+ggplot(data = cyanomeans, aes(x = week, y = mean, colour = cyanotype)) +
+  geom_line() +
+  theme_minimal() +
+  facet_wrap(~origin) +
+  scale_x_continuous(breaks = seq(2, 12, by = 2)) +
+  labs(
+    title = expression(
+      italic("Trifolium repens") ~ "Stolon Growth Over Time by Cyanotype"
+    ),
+    x = "Week",
+    y = "Stolon Size (cm)",
+    colour = "Cyanotype"
+  )
+```
+
+
+## Other 
+
+```{r}
+ggplot(combined_data, aes(x = origin, y = jan_mean_temp_C)) +
+  geom_boxplot() +
+  labs(
+    x = 'Origin',
+    y = 'Mean january temperature in °C',
+    title = "Mean january temperature by origine"
+  ) +
+  theme_classic()
+```

@@ -1,0 +1,334 @@
+---
+title: "BIOL343 Final Project: Clover Common Garden"
+author: "Group # — names and student numbers in the chunk below"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Group Members {-}
+
+```{r group_members}
+# Name - Queen's Student Number
+
+# 1. Apolline Bonneville - 20629019
+# 2. Coralie Spakowski - 20471806
+# 3. Jake Mayo - 20186062
+# 4. Tea Hope - 20459579
+# 5. Henry Moore - 20474140
+```
+
+```
+positpal::start("Table-06_Final.Rmd")
+```
+# Questions
+
+1. Have urban populations of white clover evolved different growth from rural populations?
+2. Is there a growth cost of producing HCN?
+
+# Part 1: Data wrangling (Coralie Spakowski)
+
+## Import, inspect, and modify data
+
+```{r}
+## IMPORTING DATA ##
+plants_data <- read.csv("data/plants.csv")
+populations_data <- read.csv("data/populations.csv")
+stolon_growth_data <- read.csv("data/stolon_growth.csv")
+
+## INSPECTING DATA ##
+
+# inspect plants_data
+dim(plants_data)
+head(plants_data)
+str(plants_data)
+summary(plants_data)
+
+# inspect populations
+dim(populations_data)
+head(populations_data)
+str(populations_data)
+summary(populations_data)
+
+# inspect stolon_growth_data
+dim(stolon_growth_data)
+head(stolon_growth_data)
+str(stolon_growth_data)
+summary(stolon_growth_data)
+
+## CHECKING FOR MISSING VALUES ##
+sum(is.na(plants_data$Total))
+sum(is.na(populations_data$Total))
+sum(is.na(stolon_growth_data$Total))
+
+# no missing values found
+
+## CHECKING FOR DUPLICATES ##
+
+# plant IDs in plant data
+sum(duplicated(plants_data$plant_id))
+
+# population IDs in populations data
+sum(duplicated(populations_data$population))
+
+# plant-week combinations in stolon growth data
+sum(duplicated(stolon_growth_data[c("plant_id", "week")]))
+
+# no duplicates found
+
+## CHECK THAT EVERY PLANT HAS 6 REPLICATES ##
+table(table(stolon_growth_data$plant_id))
+
+## MODIFYING DATA TYPES ##
+
+# plants_data: plant_id, family, population, bench, cyanotype -> factors
+plants_data$plant_id <- as.factor(plants_data$plant_id)
+plants_data$family <- as.factor(plants_data$family)
+plants_data$population <- as.factor(plants_data$population)
+plants_data$bench <- as.factor(plants_data$bench)
+plants_data$cyanotype <- as.factor(plants_data$cyanotype)
+
+# populations_data: population, origin -> factors
+populations_data$population <- as.factor(populations_data$population)
+populations_data$origin <- as.factor(populations_data$origin)
+
+# stolon_growth_data: plant_id -> factor
+stolon_growth_data$plant_id <- as.factor(stolon_growth_data$plant_id)
+
+## CHECK CATEGORICAL VARIABLE LEVELS ##
+
+# check HCN categories
+table(plants_data$cyanotype)
+
+# check population origins
+table(populations_data$origin)
+
+# check greenhouse benches
+table(plants_data$bench)
+
+# check population membership
+table(plants_data$population)
+```
+
+## Combining datasets
+
+```{r}
+## CHECK THAT DATASETS ARE COMPATIBLE/CAN BE CORRECTLY JOINED ##
+
+# checking that all plants have matching growth records
+setdiff(plants_data$plant_id, stolon_growth_data$plant_id)
+
+# checking that all growth records have matching plants
+setdiff(stolon_growth_data$plant_id, plants_data$plant_id)
+
+# checking that all plant populations exist in population data
+setdiff(plants_data$population, populations_data$population)
+
+# all good to combine
+
+## LOAD TIDYVERSE ##
+library(tidyverse)
+
+## COMBINE DATA ##
+combined_data <- stolon_growth_data %>%
+  left_join(plants_data, by = "plant_id") %>%
+  left_join(populations_data, by = "population")
+
+## INSPECT COMBINED DATA ##
+
+# check that it merged correctly
+dim(combined_data)
+head(combined_data)
+str(combined_data)
+summary(combined_data)
+n_distinct(combined_data$plant_id) # should be 144
+n_distinct(combined_data$population) # should be 12 (6 urban, 6 rural)
+
+```
+
+```{r}
+# data from the last week
+data_end <- combined_data[combined_data$week == 12, ]
+
+
+combined_data <- combined_data %>%
+  group_by(week, origin) %>%
+  mutate(
+    avgsize = mean(stolon_cm, na.rm = TRUE),
+    sd = sd(stolon_cm, na.rm = TRUE)
+  )
+
+combined_data <- combined_data %>%
+  group_by(week, origin, population) %>%
+  mutate(
+    popmean = mean(stolon_cm, na.rm = TRUE),
+    sd = sd(stolon_cm, na.rm = TRUE)
+  )
+```
+
+
+# Data visualization (Apolline and Jake)
+
+## H1: Have urban populations of white clover evolved different growth from rural populations?
+
+For our first hypothesis, we are asking if urban populations of white clover grow diffrerently than the rural populations.
+
+
+```{r, fig.cap="Figure 1: *Trifolium repens* stolon length at 12 weeks by origin"}
+ggplot(data_end, aes(x = stolon_cm, y = origin)) +
+  geom_boxplot() +
+  labs(x = 'Stolon length at 12 week (in cm)', y = 'Origin') +
+  theme_classic()
+```
+
+In the graph we can see that urban plants generally have longer stolons at week 12. The mean length for urban plants is around 57 cm compared with 52 cm for rural plants. However, the graph also shows that there is a considerable overlap between the distributions indicating an important variation within each origin.
+
+```{r, fig.cap="Figure 2: *Trifolium repens* week 12 stolon size versus distance from urban centre"}
+#filtering out for final sizes
+week12size <- combined_data %>%
+  filter(week == 12)
+
+ggplot(
+  data = week12size,
+  aes(x = dist_city_centre_km, y = stolon_cm, colour = population)
+) +
+  geom_point() +
+  theme_minimal() +
+  geom_smooth(aes(group = 1), method = 'lm', se = FALSE) +
+  labs(
+    x = "Distance from Urban Center (km)",
+    y = "Week 12 Stolon Size (cm)",
+    colour = "Population"
+  )
+```
+
+The figures show the same trends as the first one. The regression shows a slight negative relationship between distance from the urban center and thus the origin and stolon length. We can also see that the two origins are clearly separated justifying analysing them as a binary factor. The graph also shows that even within the same origin and even within individual population stolon length is highly variable. 
+
+## H2: Is there a growth cost of producing HCN?
+
+We are now asking if producing cyanide can affect plant growth.
+
+
+```{r, fig.cap="Figure 3: Cyanotype by origin"}
+ggplot(data_end, aes(x = origin, fill = cyanotype)) +
+  geom_bar() +
+  labs(x = 'Origin', y = 'Count') +
+  theme_classic()
+```
+
+The bar plot show that the distribution of cyanotype is really different between the two origins. In rural populations, most plants can produce cyanide and are HCN+, whereas HCN- plants which do not produce cyanide dominate in urban populations.
+
+
+```{r, fig.cap="Figure 4: *Trifolium repens* week 12 Stolon length by cyanotype"}
+ggplot(data_end, aes(x = cyanotype, y = stolon_cm)) +
+  geom_boxplot() +
+  labs(x = 'Cyanotype (HCN+ or HCN-)', y = 'stolon length in cm') +
+  theme_classic()
+```
+
+On the boxplot we can observe a diffrence in stolon length between the two cyanotypes. At week 12, the median stolon length for HCN- plants is 58cm compared with 50 cm for HCN+ plants. As before we can see that the two distributions overlap and a statistical model is needed to determine if the difference is significant.
+
+
+```{r, fig.cap="Figure 5: *Trifolium repens* stolon growth over time by cyanotype"}
+#HCN + or - growth over time
+cyanomeans <- combined_data %>%
+  group_by(cyanotype, origin, week) %>%
+  summarise(mean = mean(stolon_cm, na.rm = TRUE))
+
+ggplot(data = cyanomeans, aes(x = week, y = mean, colour = cyanotype)) +
+  geom_line() +
+  theme_minimal() +
+  facet_wrap(~origin) +
+  scale_x_continuous(breaks = seq(2, 12, by = 2)) +
+  labs(
+    title = expression(
+      italic("Trifolium repens") ~ "Stolon Growth Over Time by Cyanotype"
+    ),
+    x = "Week",
+    y = "Stolon Size (cm)",
+    colour = "Cyanotype"
+  )
+```
+
+The graph shows that stolon growth is not linear throughout the weeks, this is surprising as a stolon cannot decrease in length. The apparent decrease in stolon length between weeks 6 and 8 may reflect measurement error or inconsistancies. The volunteer may have mesured differently or the ruler may have been inaccurate. during week 8 One week’s measurements were taken by a volunteer with a different ruler. 
+
+## Other factor
+
+
+```{r, fig.cap="Figure 6: Mean january temperature by origin"}
+ggplot(combined_data, aes(x = origin, y = jan_mean_temp_C)) +
+  geom_boxplot() +
+  labs(
+    x = 'Origin',
+    y = 'Mean january temperature in °C',
+    title = "Mean januarytemperature by origine"
+  ) +
+  theme_classic()
+```
+
+The drastic difference in temperature in january between rural and urban environments could point towards these adaptations being temperature driven.
+
+# Modelling and Further Analysis (Tea Hope & Henry Moore)
+
+```{r}
+# 1. Have urban populations of white clover evolved different growth from rural populations?
+# 2. Is there a growth cost of producing HCN?
+
+# Plan for each to do one part perhaps?
+
+# Explanatory Variables: Origin, Week
+# Response Variable: Stolon Length (cm)
+# Want to look at the effect of orign, week, and origin+week effect's on Stolon Length
+
+# Urban Populations vs. Rural Populations
+library(lme4)
+library(lmtest)
+
+# Using mixed effects model
+
+### Using this model results in missing variables for family and plant id. So, new models were used without these missing terms ###
+
+combined_data$week_as_factor <- as.factor(combined_data$week)
+
+model1 <- lmer(
+  stolon_cm ~ origin *
+    week_as_factor +
+    (1 | population / family / plant_id) +
+    bench,
+  data = combined_data,
+  REML = TRUE
+)
+summary(model1)
+
+lme4::isSingular(model1)
+
+model1_FALSE <- lmer(
+  stolon_cm ~ origin *
+    week_as_factor +
+    (1 | population / family / plant_id) +
+    bench,
+  data = combined_data,
+  REML = FALSE
+)
+
+model2 <- lmer(
+  stolon_cm ~ origin +
+    week_as_factor +
+    (1 | population / family / plant_id) +
+    bench,
+  data = combined_data
+)
+model2
+
+model3 <- lmer(
+  stolon_cm ~ week_as_factor + (1 | population / family / plant_id) + bench,
+  data = combined_data
+)
+model3
+```
